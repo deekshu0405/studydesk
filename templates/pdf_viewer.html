@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>{{ filename }} - StudyDesk</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eeeeee;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            height: 60px;
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .filename {
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        #pdf-container {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .loading {
+            margin-top: 50px;
+            font-size: 20px;
+        }
+
+        .error {
+            margin-top: 50px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="topbar">
+
+        📚 StudyDesk
+
+        <span class="filename">
+            | {{ filename }}
+        </span>
+
+    </div>
+
+
+    <div id="pdf-container">
+
+        <div class="loading">
+            📖 Loading document...
+        </div>
+
+    </div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <script>
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+
+        const pdfUrl =
+            "{{ url_for(
+                'serve_study_pdf',
+                folder=folder,
+                filename=filename
+            ) }}";
+
+
+        const container =
+            document.getElementById("pdf-container");
+
+
+        async function openPDF() {
+
+            try {
+
+                const pdf =
+                    await pdfjsLib.getDocument(pdfUrl).promise;
+
+
+                container.innerHTML = "";
+
+
+                for (
+                    let pageNumber = 1;
+                    pageNumber <= pdf.numPages;
+                    pageNumber++
+                ) {
+
+                    const page =
+                        await pdf.getPage(pageNumber);
+
+
+                    const scale = 1.5;
+
+
+                    const viewport =
+                        page.getViewport({
+                            scale: scale
+                        });
+
+
+                    const pageDiv =
+                        document.createElement("div");
+
+
+                    pageDiv.className = "page";
+
+
+                    const canvas =
+                        document.createElement("canvas");
+
+
+                    const context =
+                        canvas.getContext("2d");
+
+
+                    canvas.width =
+                        viewport.width;
+
+
+                    canvas.height =
+                        viewport.height;
+
+
+                    pageDiv.appendChild(canvas);
+
+                    container.appendChild(pageDiv);
+
+
+                    await page.render({
+
+                        canvasContext: context,
+
+                        viewport: viewport
+
+                    }).promise;
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+
+                container.innerHTML = `
+
+                    <div class="error">
+
+                        ❌ Unable to open this PDF.
+
+                        <br><br>
+
+                        Please check that the PDF is valid.
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+
+        openPDF();
+
+    </script>
+
+</body>
+
+</html>

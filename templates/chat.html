@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Chat - StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        .chat-page {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .materials-card {
+            margin-top: 30px;
+        }
+
+        .materials-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .materials-row select {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .upload-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(108,92,231,0.12);
+        }
+
+        .upload-box form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .chat-container {
+            margin-top: 30px;
+        }
+
+        #chat-box {
+            min-height: 450px;
+            max-height: 550px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 25px;
+            background: rgba(255,255,255,0.65);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(108,92,231,0.12);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .chat-message {
+            max-width: 78%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .ai-chat-message {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.95);
+            color: var(--text);
+            border: 1px solid rgba(108,92,231,0.08);
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-chat-message {
+            align-self: flex-end;
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--blue)
+            );
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            opacity: 0.75;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        #user-input {
+            flex: 1;
+            min-width: 0;
+            border-radius: 16px;
+            padding: 15px 17px;
+            font-size: 15px;
+        }
+
+        .send-button {
+            min-width: 100px;
+        }
+
+        #notes-area {
+            margin-top: 25px;
+        }
+
+        .notes-card {
+            padding: 22px;
+            background: rgba(255,255,255,0.92);
+            border-radius: 18px;
+            border: 1px solid rgba(108,92,231,0.12);
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .loading {
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+
+            .chat-message {
+                max-width: 90%;
+            }
+
+            .chat-input-area {
+                flex-direction: column;
+            }
+
+            .send-button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- NAVIGATION -->
+
+<nav>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="brand"
+    >
+
+        <img
+            src="{{ url_for('static', filename='sd.jpeg') }}"
+            alt="StudyDesk Logo"
+        >
+
+        <span>StudyDesk</span>
+
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            🏠 Home
+        </a>
+
+        <a href="{{ url_for('study') }}">
+            📖 Study
+        </a>
+
+        <a href="{{ url_for('tasks') }}">
+            📝 Tasks
+        </a>
+
+        <a href="{{ url_for('timeline') }}">
+            📅 Timeline
+        </a>
+
+        <a href="{{ url_for('calculator') }}">
+            🧮 Calculator
+        </a>
+
+        <a href="{{ url_for('notepad') }}">
+            📝 Notepad
+        </a>
+
+        <a href="{{ url_for('chat') }}">
+            🤖 AI Chat
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="chat-page">
+
+
+<!-- HEADER -->
+
+<section>
+
+    <h1>
+        🤖 StudyDesk AI
+    </h1>
+
+    <p>
+        Ask questions and create study notes
+        from your PDF materials.
+    </p>
+
+</section>
+
+
+<!-- GENERATE STUDY NOTES -->
+
+<div class="card materials-card">
+
+    <h2>
+        📝 Generate Study Notes
+    </h2>
+
+    <p>
+        Upload a PDF, DOCX, or TXT file and
+        StudyDesk AI will create simple study notes.
+    </p>
+
+    <div class="materials-row">
+
+        <input
+            type="file"
+            id="notes-file"
+            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+        >
+
+        <button
+            type="button"
+            id="notes-button"
+            onclick="generateNotes()"
+        >
+            📝 Generate Study Notes
+        </button>
+
+    </div>
+
+    <div
+        id="selected-file-name"
+        style="margin-top:12px;"
+    >
+        No file selected.
+    </div>
+
+    <div id="notes-area"></div>
+
+    <div class="ai-tools-row" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
+
+        <button
+            type="button"
+            id="quiz-button"
+            onclick="generateQuiz()"
+        >
+            🎯 Generate Quiz
+        </button>
+
+        <button
+            type="button"
+            id="flashcards-button"
+            onclick="generateFlashcards()"
+        >
+            🃏 Generate Flashcards
+        </button>
+
+    </div>
+
+    <div id="quiz-area"></div>
+
+    <div id="flashcards-area"></div>
+
+</div>
+
+
+<!-- CHAT -->
+
+
+
+<div class="chat-container">
+
+    <div class="card">
+
+        <h2>
+            💬 AI Chat
+        </h2>
+
+        <p>
+            Select a PDF and ask questions about it.
+        </p>
+
+    </div>
+
+
+    <div id="chat-box">
+
+        <div class="chat-message ai-chat-message">
+
+            <div class="message-label">
+                🤖 StudyDesk AI
+            </div>
+
+            <div>
+                Hi! I'm your StudyDesk AI.
+                Select a PDF above and ask me
+                anything about it. 📚✨
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="chat-input-area">
+
+        <input
+            type="text"
+            id="user-input"
+            placeholder="Ask me anything about your studies..."
+            autocomplete="off"
+        >
+
+        <button
+            type="button"
+            class="send-button"
+            id="send-button"
+            onclick="sendMessage()"
+        >
+            ➤ Send
+        </button>
+
+    </div>
+
+</div>
+
+
+<div
+    style="
+        text-align: center;
+        margin-top: 30px;
+        margin-bottom: 40px;
+    "
+>
+
+    <a href="{{ url_for('home') }}">
+        ← Back to StudyDesk
+    </a>
+
+</div>
+
+
+</main>
+
+
+<!-- ===================================================== -->
+<!-- JAVASCRIPT -->
+<!-- ===================================================== -->
+
+<script>
+
+
+// =========================================================
+// =========================================================
+// FILE SELECTION
+// =========================================================
+
+document
+    .getElementById("notes-file")
+    .addEventListener(
+        "change",
+        function() {
+
+            const file =
+                this.files[0];
+
+            const fileName =
+                document.getElementById(
+                    "selected-file-name"
+                );
+
+            if (file) {
+
+                fileName.innerText =
+                    "📄 " + file.name;
+
+            } else {
+
+                fileName.innerText =
+                    "No file selected.";
+            }
+        }
+    );
+
+
+// =========================================================
+// GENERATE STUDY NOTES
+// =========================================================
+
+async function generateNotes() {
+
+    const fileInput =
+        document.getElementById("notes-file");
+
+    const notesArea =
+        document.getElementById("notes-area");
+
+    const notesButton =
+        document.getElementById("notes-button");
+
+    const file =
+        fileInput.files[0];
+
+    if (!file) {
+
+        notesArea.innerHTML = `
+            <div class="notes-card error-message">
+                ⚠️ Please choose a PDF, DOCX, or TXT file first.
+            </div>
+        `;
+
+        return;
+    }
+
+    const allowed =
+        /\.(pdf|docx|txt)$/i.test(
+            file.name
+        );
+
+    if (!allowed) {
+
+        notesArea.innerHTML = `
+            <div class="notes-card error-message">
+                ⚠️ Please select a PDF, DOCX, or TXT file.
+            </div>
+        `;
+
+        return;
+    }
+
+    notesButton.disabled = true;
+
+    notesButton.innerText =
+        "⏳ Generating...";
+
+    notesArea.innerHTML = `
+        <div class="notes-card loading">
+            🤖 StudyDesk AI is reading your document
+            and creating your study notes...
+            <br><br>
+            Please wait.
+        </div>
+    `;
+
+    try {
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "file",
+            file
+        );
+
+        const response =
+            await fetch(
+                "{{ url_for('generate_notes') }}",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.notes ||
+                "Unable to generate notes."
+            );
+        }
+
+        notesArea.innerHTML = `
+
+            <div class="notes-card">
+
+                <h2>
+                    📝 Study Notes
+                </h2>
+
+                <br>
+
+                <div class="generated-notes">
+                    ${formatNotes(
+                        data.notes ||
+                        "No notes generated."
+                    )}
+                </div>
+
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.error(
+            "Generate Notes Error:",
+            error
+        );
+
+        notesArea.innerHTML = `
+
+            <div class="notes-card error-message">
+
+                ❌ ${escapeHtml(
+                    error.message ||
+                    "Unable to generate study notes."
+                )}
+
+            </div>
+
+        `;
+    }
+
+    notesButton.disabled = false;
+
+    notesButton.innerText =
+        "📝 Generate Study Notes";
+}
+
+
+// =========================================================
+
+// =========================================================
+// GENERATE QUIZ
+// =========================================================
+
+async function generateQuiz() {
+
+    const file =
+        document.getElementById("notes-file").files[0];
+
+    const area =
+        document.getElementById("quiz-area");
+
+    const button =
+        document.getElementById("quiz-button");
+
+    if (!file) {
+
+        area.innerHTML = `
+            <div class="notes-card error-message">
+                ⚠️ Please choose a PDF, DOCX, or TXT file first.
+            </div>
+        `;
+
+        return;
+    }
+
+    button.disabled = true;
+    button.innerText = "⏳ Creating Quiz...";
+
+    area.innerHTML = `
+        <div class="notes-card loading">
+            🤖 Creating your quiz...
+        </div>
+    `;
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        const response = await fetch(
+            "{{ url_for('generate_quiz') }}",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.quiz || "Unable to generate quiz."
+            );
+        }
+
+        area.innerHTML = `
+            <div class="notes-card">
+                <h2>🎯 AI Quiz</h2>
+                <br>
+                <div class="generated-notes">
+                    ${formatNotes(data.quiz || "No quiz generated.")}
+                </div>
+            </div>
+        `;
+
+    } catch (error) {
+
+        area.innerHTML = `
+            <div class="notes-card error-message">
+                ❌ ${escapeHtml(
+                    error.message ||
+                    "Unable to generate quiz."
+                )}
+            </div>
+        `;
+
+    }
+
+    button.disabled = false;
+    button.innerText = "🎯 Generate Quiz";
+}
+
+
+// =========================================================
+// GENERATE FLASHCARDS
+// =========================================================
+
+async function generateFlashcards() {
+
+    const file =
+        document.getElementById("notes-file").files[0];
+
+    const area =
+        document.getElementById("flashcards-area");
+
+    const button =
+        document.getElementById("flashcards-button");
+
+    if (!file) {
+
+        area.innerHTML = `
+            <div class="notes-card error-message">
+                ⚠️ Please choose a PDF, DOCX, or TXT file first.
+            </div>
+        `;
+
+        return;
+    }
+
+    button.disabled = true;
+    button.innerText = "⏳ Creating Flashcards...";
+
+    area.innerHTML = `
+        <div class="notes-card loading">
+            🤖 Creating your flashcards...
+        </div>
+    `;
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        const response = await fetch(
+            "{{ url_for('generate_flashcards') }}",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.flashcards ||
+                "Unable to generate flashcards."
+            );
+        }
+
+        area.innerHTML = `
+            <div class="notes-card">
+                <h2>🃏 Flashcards</h2>
+                <br>
+                <div class="generated-notes">
+                    ${formatNotes(
+                        data.flashcards ||
+                        "No flashcards generated."
+                    )}
+                </div>
+            </div>
+        `;
+
+    } catch (error) {
+
+        area.innerHTML = `
+            <div class="notes-card error-message">
+                ❌ ${escapeHtml(
+                    error.message ||
+                    "Unable to generate flashcards."
+                )}
+            </div>
+        `;
+
+    }
+
+    button.disabled = false;
+    button.innerText = "🃏 Generate Flashcards";
+}
+
+
+// SEND AI MESSAGE
+// =========================================================
+
+async function sendMessage() {
+
+    const input =
+        document.getElementById("user-input");
+
+    const chatBox =
+        document.getElementById("chat-box");
+
+    const sendButton =
+        document.getElementById("send-button");
+
+    const fileInput =
+        document.getElementById("notes-file");
+
+    const message =
+        input.value.trim();
+
+    const file =
+        fileInput.files[0];
+
+    if (!message) {
+        return;
+    }
+
+    if (!file) {
+
+        chatBox.innerHTML += `
+
+            <div class="chat-message ai-chat-message">
+
+                <div class="message-label">
+                    🤖 StudyDesk AI
+                </div>
+
+                <div class="error-message">
+                    ⚠️ Please choose a study document first.
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+    }
+
+    chatBox.innerHTML += `
+
+        <div class="chat-message user-chat-message">
+
+            <div class="message-label">
+                👤 You
+            </div>
+
+            <div>
+                ${escapeHtml(message)}
+            </div>
+
+        </div>
+
+    `;
+
+    input.value = "";
+
+    sendButton.disabled = true;
+
+    const loadingId =
+        "loading-" + Date.now();
+
+    chatBox.innerHTML += `
+
+        <div
+            class="chat-message ai-chat-message"
+            id="${loadingId}"
+        >
+
+            <div class="message-label">
+                🤖 StudyDesk AI
+            </div>
+
+            <div class="loading">
+                Thinking...
+            </div>
+
+        </div>
+
+    `;
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+
+    try {
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "message",
+            message
+        );
+
+        formData.append(
+            "file",
+            file
+        );
+
+        const response =
+            await fetch(
+                "{{ url_for('ask') }}",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        const data =
+            await response.json();
+
+        const loadingMessage =
+            document.getElementById(
+                loadingId
+            );
+
+        if (loadingMessage) {
+
+            loadingMessage.innerHTML = `
+
+                <div class="message-label">
+                    🤖 StudyDesk AI
+                </div>
+
+                <div>
+                    ${escapeHtml(
+                        data.reply ||
+                        "No response from AI."
+                    )}
+                </div>
+
+            `;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "AI Chat Error:",
+            error
+        );
+
+        const loadingMessage =
+            document.getElementById(
+                loadingId
+            );
+
+        if (loadingMessage) {
+
+            loadingMessage.innerHTML = `
+
+                <div class="message-label">
+                    🤖 StudyDesk AI
+                </div>
+
+                <div class="error-message">
+                    ❌ Could not connect to StudyDesk AI.
+                    Make sure Ollama is running.
+                </div>
+
+            `;
+
+        }
+
+    }
+
+    sendButton.disabled = false;
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+}
+
+
+// =========================================================
+// FORMAT NOTES
+// =========================================================
+
+function formatNotes(text) {
+
+    const safe =
+        escapeHtml(text);
+
+    return safe
+        .replace(
+            /\*\*(.*?)\*\*/g,
+            "<strong>$1</strong>"
+        )
+        .replace(
+            /^### (.*)$/gm,
+            "<h3>$1</h3>"
+        )
+        .replace(
+            /^## (.*)$/gm,
+            "<h3>$1</h3>"
+        )
+        .replace(
+            /^# (.*)$/gm,
+            "<h2>$1</h2>"
+        )
+        .replace(
+            /^[-•] (.*)$/gm,
+            "• $1"
+        )
+        .replace(
+            /\n/g,
+            "<br>"
+        );
+}
+
+
+// ENTER KEY
+// =========================================================
+
+document
+    .getElementById("user-input")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                sendMessage();
+
+            }
+
+        }
+    );
+
+
+
+// =========================================================
+// SECURITY / DISPLAY TEXT SAFELY
+// =========================================================
+
+function escapeHtml(text) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent =
+        text || "";
+
+    return div.innerHTML;
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

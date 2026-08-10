@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="brand"
+    >
+
+        <img
+            src="{{ url_for('static', filename='sd.jpeg') }}"
+            alt="StudyDesk Logo"
+        >
+
+        <span>StudyDesk</span>
+
+    </a>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            🏠 Home
+        </a>
+
+        <a href="{{ url_for('study') }}">
+            📖 Study
+        </a>
+
+        <a href="{{ url_for('tasks') }}">
+            📝 Tasks
+        </a>
+
+        <a href="{{ url_for('timeline') }}">
+            📅 Timeline
+        </a>
+
+        <a href="{{ url_for('calculator') }}">
+            🧮 Calculator
+        </a>
+
+        <a href="{{ url_for('notepad') }}">
+            📝 Notepad
+        </a>
+
+        <a href="{{ url_for('chat') }}">
+            🤖 AI Chat
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div>
+
+        <p class="hero-label">
+            ✨ YOUR PERSONAL STUDY SPACE
+        </p>
+
+        <h1>
+            Welcome to
+            <span class="hero-gradient">
+                StudyDesk
+            </span>
+        </h1>
+
+        <p class="hero-text">
+            Organize your studies, manage your tasks,
+            plan your schedule and learn with your
+            personal AI study assistant.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a
+                href="{{ url_for('study') }}"
+                class="primary-button"
+            >
+                📖 Start Studying
+            </a>
+
+            <a
+                href="{{ url_for('chat') }}"
+                class="secondary-button"
+            >
+                🤖 Ask StudyDesk AI
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="hero-orb">
+
+        <div class="orb-inner">
+            📚
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- STUDY TOOLS -->
+
+<section>
+
+    <h2>
+        ✨ Your Study Tools
+    </h2>
+
+    <p>
+        Everything you need in one place.
+    </p>
+
+
+    <div class="cards">
+
+
+        <!-- STUDY -->
+
+        <a
+            href="{{ url_for('study') }}"
+            class="card dashboard-card"
+        >
+
+            <div class="card-icon">
+                📖
+            </div>
+
+            <h2>
+                Study
+            </h2>
+
+            <p>
+                Organize your subjects,
+                notes and study materials.
+            </p>
+
+            <span class="card-link">
+                Open Study →
+            </span>
+
+        </a>
+
+
+        <!-- TASKS -->
+
+        <a
+            href="{{ url_for('tasks') }}"
+            class="card dashboard-card"
+        >
+
+            <div class="card-icon">
+                📝
+            </div>
+
+            <h2>
+                Tasks
+            </h2>
+
+            <p>
+                Add tasks and keep track
+                of what you need to complete.
+            </p>
+
+            <span class="card-link">
+                View Tasks →
+            </span>
+
+        </a>
+
+
+        <!-- TIMELINE -->
+
+        <a
+            href="{{ url_for('timeline') }}"
+            class="card dashboard-card"
+        >
+
+            <div class="card-icon">
+                📅
+            </div>
+
+            <h2>
+                Timeline
+            </h2>
+
+            <p>
+                Plan exams, deadlines
+                and important events.
+            </p>
+
+            <span class="card-link">
+                Open Timeline →
+            </span>
+
+        </a>
+
+
+        <!-- CALCULATOR -->
+
+        <a
+            href="{{ url_for('calculator') }}"
+            class="card dashboard-card"
+        >
+
+            <div class="card-icon">
+                🧮
+            </div>
+
+            <h2>
+                Calculator
+            </h2>
+
+            <p>
+                Quickly solve calculations
+                while studying.
+            </p>
+
+            <span class="card-link">
+                Open Calculator →
+            </span>
+
+        </a>
+
+
+        <!-- NOTEPAD -->
+
+        <a
+            href="{{ url_for('notepad') }}"
+            class="card dashboard-card"
+        >
+
+            <div class="card-icon">
+                📝
+            </div>
+
+            <h2>
+                Notepad
+            </h2>
+
+            <p>
+                Write, draw, calculate and
+                organize your rough work.
+            </p>
+
+            <span class="card-link">
+                Open Notepad →
+            </span>
+
+        </a>
+
+
+        <!-- AI CHAT -->
+
+        <a
+            href="{{ url_for('chat') }}"
+            class="card dashboard-card ai-card"
+        >
+
+            <div class="card-icon">
+                🤖
+            </div>
+
+            <h2>
+                StudyDesk AI
+            </h2>
+
+            <p>
+                Ask questions, understand
+                concepts and get study help.
+            </p>
+
+            <span class="card-link">
+                Chat with AI →
+            </span>
+
+        </a>
+
+
+    </div>
+
+</section>
+
+
+<!-- QUICK ACTION -->
+
+<section class="quick-section">
+
+    <div class="card quick-card">
+
+        <div>
+
+            <span class="quick-label">
+                🚀 QUICK ACTION
+            </span>
+
+            <h2>
+                Ready to study?
+            </h2>
+
+            <p>
+                Create a study folder and
+                start organizing your materials.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('study') }}"
+            class="primary-button"
+        >
+            📚 Create Study Folder
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        Made with 💜 for better studying.
+    </p>
+
+    <p>
+        © 2026 StudyDesk
+    </p>
+
+</footer>
+
+
+<script>
+
+    document.addEventListener(
+        "click",
+        function(event) {
+
+            const element =
+                event.target.closest("a, button");
+
+            if (!element) {
+                return;
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

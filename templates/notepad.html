@@ -1,0 +1,3645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>StudyDesk Notepad</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f4ff;
+            color: #222;
+        }
+
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        /* =====================================================
+           TOP BAR
+        ===================================================== */
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+
+            display: flex;
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 10px 20px;
+        }
+
+
+        .back-button {
+            text-decoration: none;
+
+            background: #eee8ff;
+            color: #5b3cc4;
+
+            padding: 10px 16px;
+
+            border-radius: 10px;
+
+            font-weight: bold;
+        }
+
+
+        .back-button:hover {
+            background: #ddd2ff;
+        }
+
+
+        .title-input {
+            flex: 1;
+
+            max-width: 400px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            padding: 11px 14px;
+
+            font-size: 16px;
+
+            outline: none;
+        }
+
+
+        .title-input:focus {
+            border-color: #7c5ce6;
+        }
+
+
+        .save-status {
+            font-size: 14px;
+            color: #777;
+
+            flex: 1;
+        }
+
+
+        .save-button {
+            border: none;
+
+            background: #6c4ee8;
+
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+        }
+
+
+        .save-button:hover {
+            background: #573acb;
+        }
+
+
+        /* =====================================================
+           TOOLBAR
+        ===================================================== */
+
+        .toolbar {
+            background: white;
+
+            border-bottom: 1px solid #ddd;
+
+            padding: 10px 15px;
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 7px;
+
+            align-items: center;
+        }
+
+
+        .tool-button {
+            border: 1px solid #ddd;
+
+            background: #fafafa;
+
+            padding: 9px 12px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+
+        .tool-button:hover,
+        .tool-button.active {
+            background: #e9e1ff;
+
+            border-color: #8b70ed;
+
+            color: #5535c4;
+        }
+
+
+        .toolbar label {
+            font-size: 13px;
+
+            margin-left: 8px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+        }
+
+
+        .toolbar input[type="color"] {
+            width: 38px;
+
+            height: 32px;
+
+            border: none;
+
+            padding: 0;
+
+            cursor: pointer;
+        }
+
+
+        .toolbar input[type="range"] {
+            width: 90px;
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+            flex: 1;
+
+            display: flex;
+
+            min-height: 0;
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .sidebar {
+            width: 250px;
+
+            background: white;
+
+            border-right: 1px solid #ddd;
+
+            padding: 18px;
+
+            overflow-y: auto;
+        }
+
+
+        .sidebar h3 {
+            margin-top: 0;
+        }
+
+
+        .new-note-button {
+            width: 100%;
+
+            border: none;
+
+            background: #eee8ff;
+
+            color: #573acb;
+
+            padding: 11px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            margin-bottom: 15px;
+        }
+
+
+        .new-note-button:hover {
+            background: #ddd2ff;
+        }
+
+
+        .note-card {
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            padding: 10px;
+
+            margin-bottom: 10px;
+
+            background: #fff;
+        }
+
+
+        .note-card.active {
+            border-color: #7658df;
+
+            background: #f2eeff;
+        }
+
+
+        .saved-note-title {
+            font-weight: bold;
+
+            margin-bottom: 5px;
+
+            word-break: break-word;
+        }
+
+
+        .note-date {
+            font-size: 11px;
+
+            color: #888;
+
+            margin-bottom: 8px;
+        }
+
+
+        .note-actions {
+            display: flex;
+
+            gap: 5px;
+        }
+
+
+        .open-note,
+        .delete-note {
+            border: none;
+
+            padding: 6px 9px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+
+        .open-note {
+            background: #e7e0ff;
+
+            color: #5535c4;
+        }
+
+
+        .delete-note {
+            background: #ffe2e2;
+
+            color: #b52b2b;
+        }
+
+
+        /* =====================================================
+           WORKSPACE
+        ===================================================== */
+
+        .workspace {
+            flex: 1;
+
+            padding: 20px;
+
+            overflow: auto;
+        }
+
+
+        /* =====================================================
+           NOTEBOOK
+        ===================================================== */
+
+        .notebook {
+            position: relative;
+
+            width: 100%;
+
+            min-height: 650px;
+
+            background:
+                linear-gradient(#ffffff, #ffffff) padding-box,
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0,
+                    transparent 31px,
+                    #eee7ff 32px
+                );
+
+            border: 1px solid #ddd;
+
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.05);
+        }
+
+
+        /* =====================================================
+           DRAWING CANVAS
+        ===================================================== */
+
+        #drawing-canvas {
+            position: absolute;
+
+            inset: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            z-index: 5;
+
+            touch-action: none;
+
+            cursor: crosshair;
+        }
+
+
+        /*
+           IMPORTANT TEXT MODE FIX
+
+           When Text is selected, the canvas stops receiving
+           mouse/pointer clicks.
+
+           This allows the notebook itself to receive the click
+           and create a real editable text box.
+        */
+
+        .notebook.text-mode #drawing-canvas {
+            pointer-events: none;
+
+            cursor: text;
+        }
+
+
+        /* =====================================================
+           TEXT ITEMS
+        ===================================================== */
+
+        .text-item {
+            position: absolute;
+
+            z-index: 20;
+
+            min-width: 80px;
+
+            min-height: 28px;
+
+            padding: 5px 7px;
+
+            font-size: 18px;
+
+            line-height: 1.4;
+
+            outline: none;
+
+            cursor: text;
+
+            white-space: pre-wrap;
+
+            word-break: break-word;
+
+            background: transparent;
+
+            border: 1px solid transparent;
+
+            border-radius: 5px;
+
+            user-select: text;
+
+            pointer-events: auto;
+        }
+
+
+        .text-item:focus {
+            border-color: #8b70ed;
+
+            background: rgba(255,255,255,0.8);
+        }
+
+
+        .text-item:empty::before {
+            content: "Type here...";
+
+            color: #aaa;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           STICKERS
+        ===================================================== */
+
+        .sticker {
+            position: absolute;
+
+            z-index: 25;
+
+            font-size: 38px;
+
+            cursor: move;
+
+            user-select: none;
+
+            touch-action: none;
+        }
+
+
+        .sticker-delete {
+            position: absolute;
+
+            top: -8px;
+
+            right: -12px;
+
+            border: none;
+
+            width: 20px;
+
+            height: 20px;
+
+            border-radius: 50%;
+
+            background: #ff5b5b;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 13px;
+
+            line-height: 20px;
+
+            padding: 0;
+        }
+
+
+        /* =====================================================
+           STICKER PANEL
+        ===================================================== */
+
+        .sticker-panel {
+            display: none;
+
+            position: fixed;
+
+            top: 120px;
+
+            right: 25px;
+
+            z-index: 100;
+
+            background: white;
+
+            border: 1px solid #ddd;
+
+            border-radius: 12px;
+
+            padding: 12px;
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,.15);
+        }
+
+
+        .sticker-panel.show {
+            display: block;
+        }
+
+
+        .sticker-choice {
+            border: none;
+
+            background: transparent;
+
+            font-size: 30px;
+
+            cursor: pointer;
+
+            padding: 5px;
+        }
+
+
+        .sticker-choice:hover {
+            transform: scale(1.15);
+        }
+
+
+        /* =====================================================
+           CALCULATOR
+        ===================================================== */
+
+        .mini-calculator {
+            display: none;
+
+            position: fixed;
+
+            right: 25px;
+
+            bottom: 25px;
+
+            z-index: 100;
+
+            background: white;
+
+            padding: 15px;
+
+            width: 250px;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,.2);
+
+            border: 1px solid #ddd;
+        }
+
+
+        .mini-calculator.show {
+            display: block;
+        }
+
+
+        #mini-display {
+            width: 100%;
+
+            padding: 12px;
+
+            margin-bottom: 10px;
+
+            font-size: 18px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 8px;
+        }
+
+
+        .calc-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 6px;
+        }
+
+
+        .calc-grid button {
+            padding: 12px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #eee8ff;
+
+            cursor: pointer;
+
+            font-size: 15px;
+        }
+
+
+        .calc-grid button:hover {
+            background: #ddd0ff;
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                display: none;
+            }
+
+
+            .workspace {
+                padding: 10px;
+            }
+
+
+            .notebook {
+                min-height: 600px;
+            }
+
+
+            .topbar {
+                flex-wrap: wrap;
+
+                height: auto;
+            }
+
+
+            .title-input {
+                order: 3;
+
+                width: 100%;
+
+                max-width: none;
+            }
+
+
+            .save-status {
+                flex: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="page">
+
+
+    <!-- =====================================================
+         TOP BAR
+    ====================================================== -->
+
+    <div class="topbar">
+
+
+        <a
+            href="{{ url_for('home') }}"
+            class="back-button"
+        >
+            ← Home
+        </a>
+
+
+        <input
+            type="text"
+            id="note-title"
+            class="title-input"
+            value="{{ active_note['title'] if active_note else 'My Rough Work' }}"
+            placeholder="Notebook title"
+        >
+
+
+        <span
+            id="save-status"
+            class="save-status"
+        >
+            Ready
+        </span>
+
+
+        <button
+            type="button"
+            class="save-button"
+            onclick="saveNotebook()"
+        >
+            💾 Save Notebook
+        </button>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         TOOLBAR
+    ====================================================== -->
+
+    <div class="toolbar">
+
+
+        <button
+            type="button"
+            class="tool-button active"
+            onclick="setTool('pen', this)"
+        >
+            ✏️ Pen
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="setTool('marker', this)"
+        >
+            🖊️ Marker
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="setTool('highlighter', this)"
+        >
+            🟨 Highlight
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="setTool('eraser', this)"
+        >
+            🧹 Eraser
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="setTool('text', this)"
+        >
+            🔤 Text
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="undo()"
+        >
+            ↩ Undo
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="redo()"
+        >
+            ↪ Redo
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="clearNotebook()"
+        >
+            🗑 Clear
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="toggleStickerPanel()"
+        >
+            ⭐ Stickers
+        </button>
+
+
+        <button
+            type="button"
+            class="tool-button"
+            onclick="toggleCalculator()"
+        >
+            🧮 Calculator
+        </button>
+
+
+        <label>
+
+            Color
+
+            <input
+                type="color"
+                id="pen-color"
+                value="#4f46e5"
+            >
+
+        </label>
+
+
+        <label>
+
+            Size
+
+            <input
+                type="range"
+                id="pen-size"
+                min="1"
+                max="20"
+                value="4"
+            >
+
+        </label>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <div class="main">
+
+
+        <!-- =================================================
+             SIDEBAR
+        ================================================== -->
+
+        <aside class="sidebar">
+
+
+            <h3>
+                📚 My Notes
+            </h3>
+
+
+            <button
+                type="button"
+                class="new-note-button"
+                onclick="newNotebook()"
+            >
+                ＋ New Notebook
+            </button>
+
+
+            {% if notes %}
+
+
+                {% for note in notes %}
+
+
+                    <div
+                        class="note-card
+                        {% if active_note and active_note['id'] == note['id'] %}
+                        active
+                        {% endif %}"
+                    >
+
+
+                        <div class="saved-note-title">
+
+                            {{ note['title'] }}
+
+                        </div>
+
+
+                        <div class="note-date">
+
+                            {{ note['updated_at'] }}
+
+                        </div>
+
+
+                        <div class="note-actions">
+
+
+                            <button
+                                type="button"
+                                class="open-note"
+                                onclick="window.location.href='{{ url_for('view_note', note_id=note['id']) }}'"
+                            >
+                                Open
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="delete-note"
+                                onclick="deleteSavedNote({{ note['id'] }})"
+                            >
+                                Delete
+                            </button>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            {% else %}
+
+
+                <p style="color:#888;">
+                    No saved notebooks yet.
+                </p>
+
+
+            {% endif %}
+
+
+        </aside>
+
+
+
+        <!-- =================================================
+             NOTE WORKSPACE
+        ================================================== -->
+
+        <section class="workspace">
+
+
+            <div
+                id="notebook"
+                class="notebook"
+            >
+
+
+                <canvas
+                    id="drawing-canvas"
+                ></canvas>
+
+
+            </div>
+
+
+        </section>
+
+
+    </div>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     STICKER PANEL
+========================================================= -->
+
+<div
+    id="sticker-panel"
+    class="sticker-panel"
+>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('⭐')"
+    >
+        ⭐
+    </button>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('❤️')"
+    >
+        ❤️
+    </button>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('🌸')"
+    >
+        🌸
+    </button>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('📚')"
+    >
+        📚
+    </button>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('✨')"
+    >
+        ✨
+    </button>
+
+
+    <button
+        type="button"
+        class="sticker-choice"
+        onclick="addSticker('💗')"
+    >
+        💗
+    </button>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     CALCULATOR
+========================================================= -->
+
+<div
+    id="mini-calculator"
+    class="mini-calculator"
+>
+
+
+    <input
+        id="mini-display"
+        type="text"
+        readonly
+        placeholder="0"
+    >
+
+
+    <div class="calc-grid">
+
+
+        <button
+            type="button"
+            onclick="miniClear()"
+        >
+            C
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniDelete()"
+        >
+            ⌫
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('/')"
+        >
+            ÷
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('*')"
+        >
+            ×
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('7')"
+        >
+            7
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('8')"
+        >
+            8
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('9')"
+        >
+            9
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('-')"
+        >
+            −
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('4')"
+        >
+            4
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('5')"
+        >
+            5
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('6')"
+        >
+            6
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('+')"
+        >
+            +
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('1')"
+        >
+            1
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('2')"
+        >
+            2
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('3')"
+        >
+            3
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniCalculate()"
+        >
+            =
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('0')"
+        >
+            0
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('.')"
+        >
+            .
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend('(')"
+        >
+            (
+        </button>
+
+
+        <button
+            type="button"
+            onclick="miniAppend(')')"
+        >
+            )
+        </button>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+/* =========================================================
+   STUDYDESK NOTEPAD
+   COMPLETE WORKING JAVASCRIPT
+========================================================= */
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const canvas =
+    document.getElementById("drawing-canvas");
+
+const notebook =
+    document.getElementById("notebook");
+
+const titleInput =
+    document.getElementById("note-title");
+
+const saveStatus =
+    document.getElementById("save-status");
+
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let ctx = null;
+
+let currentTool = "pen";
+
+let drawing = false;
+
+let lastX = 0;
+let lastY = 0;
+
+let undoStack = [];
+let redoStack = [];
+
+let currentNoteId = null;
+
+let stickers = [];
+let textItems = [];
+
+
+/* =========================================================
+   ACTIVE NOTE
+========================================================= */
+
+{% if active_note %}
+
+currentNoteId =
+    {{ active_note["id"] }};
+
+{% endif %}
+
+
+/* =========================================================
+   CANVAS SETUP
+========================================================= */
+
+function resizeCanvas() {
+
+    if (!canvas || !notebook) {
+        return;
+    }
+
+
+    let oldCanvas =
+        document.createElement("canvas");
+
+
+    oldCanvas.width =
+        canvas.width || 1;
+
+    oldCanvas.height =
+        canvas.height || 1;
+
+
+    if (
+        canvas.width > 0 &&
+        canvas.height > 0
+    ) {
+
+        let oldCtx =
+            oldCanvas.getContext("2d");
+
+
+        oldCtx.drawImage(
+            canvas,
+            0,
+            0
+        );
+
+    }
+
+
+    const rect =
+        notebook.getBoundingClientRect();
+
+
+    canvas.width =
+        rect.width;
+
+    canvas.height =
+        rect.height;
+
+
+    ctx =
+        canvas.getContext("2d");
+
+
+    ctx.lineCap =
+        "round";
+
+    ctx.lineJoin =
+        "round";
+
+
+    if (
+        oldCanvas.width > 0 &&
+        oldCanvas.height > 0
+    ) {
+
+        ctx.drawImage(
+            oldCanvas,
+            0,
+            0,
+            oldCanvas.width,
+            oldCanvas.height,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   WINDOW RESIZE
+========================================================= */
+
+window.addEventListener(
+    "resize",
+    function () {
+
+        resizeCanvas();
+
+    }
+);
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        resizeCanvas();
+
+        setupCanvasEvents();
+
+        setupNotebookTextEvents();
+
+        setupKeyboardShortcuts();
+
+
+        {% if active_note and active_note["content"] %}
+
+        loadSavedNote(
+            {{ active_note["content"] | tojson }}
+        );
+
+        {% endif %}
+
+    }
+);
+
+
+/* =========================================================
+   TOOL SELECTION
+========================================================= */
+
+function setTool(tool, button) {
+
+    currentTool =
+        tool;
+
+
+    document
+        .querySelectorAll(".tool-button")
+        .forEach(
+            function (btn) {
+
+                btn.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    if (button) {
+
+        button.classList.add(
+            "active"
+        );
+
+    }
+
+
+    /*
+       IMPORTANT TEXT FIX
+
+       When text is selected:
+       - Add text-mode class
+       - Disable canvas mouse events
+       - Allow notebook to receive clicks
+    */
+
+    if (tool === "text") {
+
+        notebook.classList.add(
+            "text-mode"
+        );
+
+        canvas.style.cursor =
+            "text";
+
+    }
+
+    else {
+
+        notebook.classList.remove(
+            "text-mode"
+        );
+
+        canvas.style.cursor =
+            "crosshair";
+
+    }
+
+
+    if (tool === "eraser") {
+
+        canvas.style.cursor =
+            "cell";
+
+    }
+
+}
+
+
+/* =========================================================
+   CANVAS POSITION
+========================================================= */
+
+function getCanvasPosition(event) {
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+    return {
+
+        x:
+            event.clientX -
+            rect.left,
+
+        y:
+            event.clientY -
+            rect.top
+
+    };
+
+}
+
+
+/* =========================================================
+   START DRAWING
+========================================================= */
+
+function startDrawing(event) {
+
+    if (currentTool === "text") {
+        return;
+    }
+
+
+    if (!ctx) {
+        return;
+    }
+
+
+    drawing = true;
+
+
+    const position =
+        getCanvasPosition(event);
+
+
+    lastX =
+        position.x;
+
+    lastY =
+        position.y;
+
+
+    saveCanvasState();
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        lastX,
+        lastY
+    );
+
+
+    /*
+       Draw a tiny dot when user clicks
+       without moving.
+    */
+
+    ctx.lineTo(
+        lastX + 0.1,
+        lastY + 0.1
+    );
+
+    ctx.stroke();
+
+}
+
+
+/* =========================================================
+   DRAW
+========================================================= */
+
+function draw(event) {
+
+    if (!drawing) {
+        return;
+    }
+
+
+    if (!ctx) {
+        return;
+    }
+
+
+    const position =
+        getCanvasPosition(event);
+
+
+    const x =
+        position.x;
+
+    const y =
+        position.y;
+
+
+    const sizeInput =
+        document.getElementById(
+            "pen-size"
+        );
+
+
+    const colorInput =
+        document.getElementById(
+            "pen-color"
+        );
+
+
+    const size =
+        parseInt(
+            sizeInput.value
+        ) || 4;
+
+
+    const color =
+        colorInput.value;
+
+
+    /* =====================================================
+       PEN
+    ===================================================== */
+
+    if (currentTool === "pen") {
+
+        ctx.globalCompositeOperation =
+            "source-over";
+
+        ctx.globalAlpha =
+            1;
+
+        ctx.strokeStyle =
+            color;
+
+        ctx.lineWidth =
+            size;
+
+    }
+
+
+    /* =====================================================
+       MARKER
+    ===================================================== */
+
+    else if (currentTool === "marker") {
+
+        ctx.globalCompositeOperation =
+            "source-over";
+
+        ctx.globalAlpha =
+            0.75;
+
+        ctx.strokeStyle =
+            color;
+
+        ctx.lineWidth =
+            size * 2;
+
+    }
+
+
+    /* =====================================================
+       HIGHLIGHTER
+    ===================================================== */
+
+    else if (
+        currentTool === "highlighter"
+    ) {
+
+        ctx.globalCompositeOperation =
+            "source-over";
+
+        ctx.globalAlpha =
+            0.25;
+
+        ctx.strokeStyle =
+            color;
+
+        ctx.lineWidth =
+            size * 4;
+
+    }
+
+
+    /* =====================================================
+       ERASER
+    ===================================================== */
+
+    else if (
+        currentTool === "eraser"
+    ) {
+
+        ctx.globalCompositeOperation =
+            "destination-out";
+
+        ctx.globalAlpha =
+            1;
+
+        ctx.strokeStyle =
+            "rgba(0,0,0,1)";
+
+        ctx.lineWidth =
+            Math.max(
+                size * 3,
+                15
+            );
+
+    }
+
+
+    ctx.lineTo(
+        x,
+        y
+    );
+
+
+    ctx.stroke();
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        x,
+        y
+    );
+
+
+    lastX =
+        x;
+
+    lastY =
+        y;
+
+}
+
+
+/* =========================================================
+   STOP DRAWING
+========================================================= */
+
+function stopDrawing() {
+
+    if (!drawing) {
+        return;
+    }
+
+
+    drawing = false;
+
+
+    if (ctx) {
+
+        ctx.beginPath();
+
+        ctx.globalAlpha =
+            1;
+
+        ctx.globalCompositeOperation =
+            "source-over";
+
+    }
+
+}
+
+
+/* =========================================================
+   CANVAS EVENTS
+========================================================= */
+
+function setupCanvasEvents() {
+
+    if (!canvas) {
+        return;
+    }
+
+
+    canvas.addEventListener(
+        "pointerdown",
+        function (event) {
+
+            /*
+               Text mode is handled by the notebook,
+               not the canvas.
+            */
+
+            if (
+                currentTool === "text"
+            ) {
+
+                return;
+
+            }
+
+
+            startDrawing(event);
+
+        }
+    );
+
+
+    canvas.addEventListener(
+        "pointermove",
+        function (event) {
+
+            draw(event);
+
+        }
+    );
+
+
+    canvas.addEventListener(
+        "pointerup",
+        function () {
+
+            stopDrawing();
+
+        }
+    );
+
+
+    canvas.addEventListener(
+        "pointercancel",
+        function () {
+
+            stopDrawing();
+
+        }
+    );
+
+
+    canvas.addEventListener(
+        "pointerleave",
+        function () {
+
+            stopDrawing();
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   TEXT TOOL
+   THIS IS THE IMPORTANT FIX
+========================================================= */
+
+function setupNotebookTextEvents() {
+
+    if (!notebook) {
+        return;
+    }
+
+
+    notebook.addEventListener(
+        "pointerdown",
+        function (event) {
+
+            /*
+               Only create text when Text tool
+               is currently selected.
+            */
+
+            if (
+                currentTool !== "text"
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+               If user clicks an existing text box,
+               don't create another text box.
+            */
+
+            if (
+                event.target.closest(
+                    ".text-item"
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+               If user clicks a sticker,
+               don't create text.
+            */
+
+            if (
+                event.target.closest(
+                    ".sticker"
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+
+            createTextItem(event);
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   CREATE TEXT ITEM
+========================================================= */
+
+function createTextItem(event) {
+
+    if (!notebook) {
+        return;
+    }
+
+
+    const rect =
+        notebook.getBoundingClientRect();
+
+
+    let x =
+        event.clientX -
+        rect.left;
+
+
+    let y =
+        event.clientY -
+        rect.top;
+
+
+    /*
+       Keep the text inside notebook.
+    */
+
+    x =
+        Math.max(
+            5,
+            x
+        );
+
+
+    y =
+        Math.max(
+            5,
+            y
+        );
+
+
+    const text =
+        document.createElement(
+            "div"
+        );
+
+
+    text.className =
+        "text-item";
+
+
+    text.contentEditable =
+        "true";
+
+
+    text.setAttribute(
+        "spellcheck",
+        "true"
+    );
+
+
+    text.style.left =
+        x + "px";
+
+
+    text.style.top =
+        y + "px";
+
+
+    const colorInput =
+        document.getElementById(
+            "pen-color"
+        );
+
+
+    if (colorInput) {
+
+        text.style.color =
+            colorInput.value;
+
+    }
+
+
+    notebook.appendChild(
+        text
+    );
+
+
+    textItems.push(
+        text
+    );
+
+
+    /*
+       Stop clicks inside the text
+       from creating another text box.
+    */
+
+    text.addEventListener(
+        "pointerdown",
+        function (event) {
+
+            event.stopPropagation();
+
+        }
+    );
+
+
+    text.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+        }
+    );
+
+
+    text.addEventListener(
+        "input",
+        function () {
+
+            saveStatus.textContent =
+                "Unsaved changes";
+
+        }
+    );
+
+
+    text.addEventListener(
+        "blur",
+        function () {
+
+            /*
+               Delete completely empty text boxes.
+            */
+
+            if (
+                !text.textContent.trim()
+            ) {
+
+                const index =
+                    textItems.indexOf(
+                        text
+                    );
+
+
+                if (index !== -1) {
+
+                    textItems.splice(
+                        index,
+                        1
+                    );
+
+                }
+
+
+                text.remove();
+
+            }
+
+        }
+    );
+
+
+    /*
+       Focus the new text box.
+    */
+
+    setTimeout(
+        function () {
+
+            text.focus();
+
+        },
+        0
+    );
+
+}
+
+
+/* =========================================================
+   CANVAS DATA
+========================================================= */
+
+function getCanvasData() {
+
+    if (!canvas) {
+        return "";
+    }
+
+
+    return canvas.toDataURL(
+        "image/png"
+    );
+
+}
+
+
+/* =========================================================
+   UNDO
+========================================================= */
+
+function saveCanvasState() {
+
+    if (!ctx) {
+        return;
+    }
+
+
+    try {
+
+        undoStack.push(
+            canvas.toDataURL()
+        );
+
+
+        if (
+            undoStack.length > 30
+        ) {
+
+            undoStack.shift();
+
+        }
+
+
+        redoStack = [];
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Undo save error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   UNDO
+========================================================= */
+
+function undo() {
+
+    if (
+        undoStack.length === 0
+    ) {
+
+        return;
+
+    }
+
+
+    redoStack.push(
+        canvas.toDataURL()
+    );
+
+
+    const previous =
+        undoStack.pop();
+
+
+    restoreCanvas(
+        previous
+    );
+
+}
+
+
+/* =========================================================
+   REDO
+========================================================= */
+
+function redo() {
+
+    if (
+        redoStack.length === 0
+    ) {
+
+        return;
+
+    }
+
+
+    undoStack.push(
+        canvas.toDataURL()
+    );
+
+
+    const next =
+        redoStack.pop();
+
+
+    restoreCanvas(
+        next
+    );
+
+}
+
+
+/* =========================================================
+   RESTORE CANVAS
+========================================================= */
+
+function restoreCanvas(data) {
+
+    if (!data) {
+        return;
+    }
+
+
+    const image =
+        new Image();
+
+
+    image.onload =
+        function () {
+
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            ctx.drawImage(
+                image,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+        };
+
+
+    image.src =
+        data;
+
+}
+
+
+/* =========================================================
+   STICKER PANEL
+========================================================= */
+
+function toggleStickerPanel() {
+
+    const panel =
+        document.getElementById(
+            "sticker-panel"
+        );
+
+
+    if (!panel) {
+        return;
+    }
+
+
+    panel.classList.toggle(
+        "show"
+    );
+
+}
+
+
+/* =========================================================
+   ADD STICKER
+========================================================= */
+
+function addSticker(emoji) {
+
+    const sticker =
+        document.createElement(
+            "div"
+        );
+
+
+    sticker.className =
+        "sticker";
+
+
+    sticker.textContent =
+        emoji;
+
+
+    sticker.style.left =
+        "100px";
+
+
+    sticker.style.top =
+        "100px";
+
+
+    const deleteButton =
+        document.createElement(
+            "button"
+        );
+
+
+    deleteButton.className =
+        "sticker-delete";
+
+
+    deleteButton.textContent =
+        "×";
+
+
+    deleteButton.type =
+        "button";
+
+
+    deleteButton.onclick =
+        function (event) {
+
+            event.stopPropagation();
+
+
+            const index =
+                stickers.indexOf(
+                    sticker
+                );
+
+
+            if (index !== -1) {
+
+                stickers.splice(
+                    index,
+                    1
+                );
+
+            }
+
+
+            sticker.remove();
+
+        };
+
+
+    sticker.appendChild(
+        deleteButton
+    );
+
+
+    notebook.appendChild(
+        sticker
+    );
+
+
+    stickers.push(
+        sticker
+    );
+
+
+    makeStickerDraggable(
+        sticker
+    );
+
+
+    toggleStickerPanel();
+
+}
+
+
+/* =========================================================
+   DRAG STICKERS
+========================================================= */
+
+function makeStickerDraggable(
+    element
+) {
+
+    let dragging = false;
+
+    let offsetX = 0;
+
+    let offsetY = 0;
+
+
+    element.addEventListener(
+        "pointerdown",
+        function (event) {
+
+            if (
+                event.target.classList.contains(
+                    "sticker-delete"
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+
+            dragging = true;
+
+
+            const rect =
+                element.getBoundingClientRect();
+
+
+            offsetX =
+                event.clientX -
+                rect.left;
+
+
+            offsetY =
+                event.clientY -
+                rect.top;
+
+
+            element.setPointerCapture(
+                event.pointerId
+            );
+
+        }
+    );
+
+
+    element.addEventListener(
+        "pointermove",
+        function (event) {
+
+            if (!dragging) {
+                return;
+            }
+
+
+            const parentRect =
+                notebook.getBoundingClientRect();
+
+
+            let left =
+                event.clientX -
+                parentRect.left -
+                offsetX;
+
+
+            let top =
+                event.clientY -
+                parentRect.top -
+                offsetY;
+
+
+            left =
+                Math.max(
+                    0,
+                    Math.min(
+                        left,
+                        notebook.clientWidth -
+                        element.offsetWidth
+                    )
+                );
+
+
+            top =
+                Math.max(
+                    0,
+                    Math.min(
+                        top,
+                        notebook.clientHeight -
+                        element.offsetHeight
+                    )
+                );
+
+
+            element.style.left =
+                left + "px";
+
+
+            element.style.top =
+                top + "px";
+
+        }
+    );
+
+
+    element.addEventListener(
+        "pointerup",
+        function () {
+
+            dragging = false;
+
+        }
+    );
+
+
+    element.addEventListener(
+        "pointercancel",
+        function () {
+
+            dragging = false;
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   CALCULATOR
+========================================================= */
+
+function toggleCalculator() {
+
+    const calculator =
+        document.getElementById(
+            "mini-calculator"
+        );
+
+
+    if (!calculator) {
+        return;
+    }
+
+
+    calculator.classList.toggle(
+        "show"
+    );
+
+}
+
+
+/* =========================================================
+   CALCULATOR APPEND
+========================================================= */
+
+function miniAppend(value) {
+
+    const display =
+        document.getElementById(
+            "mini-display"
+        );
+
+
+    if (!display) {
+        return;
+    }
+
+
+    if (
+        display.value === "Error"
+    ) {
+
+        display.value = "";
+
+    }
+
+
+    display.value += value;
+
+}
+
+
+/* =========================================================
+   CALCULATOR CLEAR
+========================================================= */
+
+function miniClear() {
+
+    const display =
+        document.getElementById(
+            "mini-display"
+        );
+
+
+    if (display) {
+
+        display.value = "";
+
+    }
+
+}
+
+
+/* =========================================================
+   CALCULATOR DELETE
+========================================================= */
+
+function miniDelete() {
+
+    const display =
+        document.getElementById(
+            "mini-display"
+        );
+
+
+    if (!display) {
+        return;
+    }
+
+
+    display.value =
+        display.value.slice(
+            0,
+            -1
+        );
+
+}
+
+
+/* =========================================================
+   CALCULATOR
+========================================================= */
+
+function miniCalculate() {
+
+    const display =
+        document.getElementById(
+            "mini-display"
+        );
+
+
+    if (!display) {
+        return;
+    }
+
+
+    try {
+
+        const expression =
+            display.value;
+
+
+        if (
+            !/^[0-9+\-*/().\s]+$/.test(
+                expression
+            )
+        ) {
+
+            display.value =
+                "Error";
+
+            return;
+
+        }
+
+
+        if (
+            !expression.trim()
+        ) {
+
+            return;
+
+        }
+
+
+        const result =
+            Function(
+                "return (" +
+                expression +
+                ")"
+            )();
+
+
+        if (
+            typeof result !==
+            "number"
+            ||
+            !Number.isFinite(result)
+        ) {
+
+            display.value =
+                "Error";
+
+            return;
+
+        }
+
+
+        display.value =
+            result;
+
+    }
+
+    catch (error) {
+
+        display.value =
+            "Error";
+
+    }
+
+}
+
+
+/* =========================================================
+   CLEAR NOTEBOOK
+========================================================= */
+
+function clearNotebook() {
+
+    const confirmed =
+        confirm(
+            "Clear everything in this notebook?"
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    if (ctx) {
+
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+    }
+
+
+    stickers.forEach(
+        function (sticker) {
+
+            sticker.remove();
+
+        }
+    );
+
+
+    stickers = [];
+
+
+    textItems.forEach(
+        function (item) {
+
+            item.remove();
+
+        }
+    );
+
+
+    textItems = [];
+
+
+    undoStack = [];
+
+    redoStack = [];
+
+
+    saveStatus.textContent =
+        "Notebook cleared.";
+
+}
+
+
+/* =========================================================
+   NEW NOTEBOOK
+========================================================= */
+
+function newNotebook() {
+
+    const confirmed =
+        confirm(
+            "Start a new notebook? Your current notebook will stay saved if you already saved it."
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    window.location.href =
+        "{{ url_for('notepad') }}";
+
+}
+
+
+/* =========================================================
+   COLLECT NOTE CONTENT
+========================================================= */
+
+function collectNoteContent() {
+
+    const textData =
+        textItems.map(
+            function (item) {
+
+                return {
+
+                    text:
+                        item.innerText ||
+                        item.textContent ||
+                        "",
+
+                    left:
+                        item.style.left,
+
+                    top:
+                        item.style.top,
+
+                    color:
+                        item.style.color
+
+                };
+
+            }
+        );
+
+
+    const stickerData =
+        stickers.map(
+            function (sticker) {
+
+                let emoji = "";
+
+
+                if (
+                    sticker.childNodes.length > 0
+                ) {
+
+                    emoji =
+                        sticker.childNodes[0]
+                            .textContent;
+
+                }
+
+
+                return {
+
+                    emoji:
+                        emoji,
+
+                    left:
+                        sticker.style.left,
+
+                    top:
+                        sticker.style.top
+
+                };
+
+            }
+        );
+
+
+    return {
+
+        canvas:
+            getCanvasData(),
+
+        texts:
+            textData,
+
+        stickers:
+            stickerData
+
+    };
+
+}
+
+
+/* =========================================================
+   SAVE NOTEBOOK
+========================================================= */
+
+async function saveNotebook() {
+
+    const title =
+        titleInput.value.trim()
+        ||
+        "My Rough Work";
+
+
+    const content =
+        JSON.stringify(
+            collectNoteContent()
+        );
+
+
+    saveStatus.textContent =
+        "Saving...";
+
+
+    try {
+
+        let response;
+
+
+        /* =================================================
+           EXISTING NOTE
+        ================================================= */
+
+        if (currentNoteId) {
+
+            response =
+                await fetch(
+                    `/notepad/save/${currentNoteId}`,
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body:
+                            JSON.stringify({
+
+                                title:
+                                    title,
+
+                                content:
+                                    content
+
+                            })
+
+                    }
+                );
+
+        }
+
+
+        /* =================================================
+           NEW NOTE
+        ================================================= */
+
+        else {
+
+            response =
+                await fetch(
+                    "{{ url_for('create_note') }}",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body:
+                            JSON.stringify({
+
+                                title:
+                                    title,
+
+                                content:
+                                    content
+
+                            })
+
+                    }
+                );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !data.success
+        ) {
+
+            throw new Error(
+                data.error ||
+                "Could not save note."
+            );
+
+        }
+
+
+        /*
+           KEEP NEW NOTE ID
+        */
+
+        if (
+            !currentNoteId &&
+            data.id
+        ) {
+
+            currentNoteId =
+                data.id;
+
+        }
+
+
+        saveStatus.textContent =
+            "✓ Notebook saved successfully";
+
+
+        /*
+           Redirect after saving.
+        */
+
+        setTimeout(
+            function () {
+
+                window.location.href =
+                    data.redirect ||
+                    `/notepad/view/${currentNoteId}`;
+
+            },
+            500
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "SAVE ERROR:",
+            error
+        );
+
+
+        saveStatus.textContent =
+            "❌ Save failed: " +
+            error.message;
+
+    }
+
+}
+
+
+/* =========================================================
+   LOAD SAVED NOTE
+========================================================= */
+
+function loadSavedNote(content) {
+
+    if (!content) {
+        return;
+    }
+
+
+    try {
+
+        const data =
+            typeof content === "string"
+                ?
+                JSON.parse(content)
+                :
+                content;
+
+
+        /* =================================================
+           CANVAS
+        ================================================= */
+
+        if (data.canvas) {
+
+            const image =
+                new Image();
+
+
+            image.onload =
+                function () {
+
+                    if (!ctx) {
+                        return;
+                    }
+
+
+                    ctx.clearRect(
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+
+                    ctx.drawImage(
+                        image,
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                };
+
+
+            image.src =
+                data.canvas;
+
+        }
+
+
+        /* =================================================
+           TEXT
+        ================================================= */
+
+        if (
+            Array.isArray(
+                data.texts
+            )
+        ) {
+
+            data.texts.forEach(
+                function (item) {
+
+                    createLoadedText(
+                        item
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =================================================
+           STICKERS
+        ================================================= */
+
+        if (
+            Array.isArray(
+                data.stickers
+            )
+        ) {
+
+            data.stickers.forEach(
+                function (item) {
+
+                    createLoadedSticker(
+                        item
+                    );
+
+                }
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "LOAD NOTE ERROR:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   CREATE LOADED TEXT
+========================================================= */
+
+function createLoadedText(item) {
+
+    const text =
+        document.createElement(
+            "div"
+        );
+
+
+    text.className =
+        "text-item";
+
+
+    text.contentEditable =
+        "true";
+
+
+    text.setAttribute(
+        "spellcheck",
+        "true"
+    );
+
+
+    text.textContent =
+        item.text || "";
+
+
+    text.style.left =
+        item.left || "50px";
+
+
+    text.style.top =
+        item.top || "50px";
+
+
+    text.style.color =
+        item.color || "#222";
+
+
+    notebook.appendChild(
+        text
+    );
+
+
+    textItems.push(
+        text
+    );
+
+
+    text.addEventListener(
+        "pointerdown",
+        function (event) {
+
+            event.stopPropagation();
+
+        }
+    );
+
+
+    text.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+        }
+    );
+
+
+    text.addEventListener(
+        "input",
+        function () {
+
+            saveStatus.textContent =
+                "Unsaved changes";
+
+        }
+    );
+
+
+    text.addEventListener(
+        "blur",
+        function () {
+
+            if (
+                !text.textContent.trim()
+            ) {
+
+                const index =
+                    textItems.indexOf(
+                        text
+                    );
+
+
+                if (index !== -1) {
+
+                    textItems.splice(
+                        index,
+                        1
+                    );
+
+                }
+
+
+                text.remove();
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   CREATE LOADED STICKER
+========================================================= */
+
+function createLoadedSticker(item) {
+
+    const sticker =
+        document.createElement(
+            "div"
+        );
+
+
+    sticker.className =
+        "sticker";
+
+
+    sticker.style.left =
+        item.left ||
+        "100px";
+
+
+    sticker.style.top =
+        item.top ||
+        "100px";
+
+
+    const emoji =
+        document.createTextNode(
+            item.emoji ||
+            "⭐"
+        );
+
+
+    sticker.appendChild(
+        emoji
+    );
+
+
+    const deleteButton =
+        document.createElement(
+            "button"
+        );
+
+
+    deleteButton.className =
+        "sticker-delete";
+
+
+    deleteButton.textContent =
+        "×";
+
+
+    deleteButton.type =
+        "button";
+
+
+    deleteButton.onclick =
+        function (event) {
+
+            event.stopPropagation();
+
+
+            const index =
+                stickers.indexOf(
+                    sticker
+                );
+
+
+            if (index !== -1) {
+
+                stickers.splice(
+                    index,
+                    1
+                );
+
+            }
+
+
+            sticker.remove();
+
+        };
+
+
+    sticker.appendChild(
+        deleteButton
+    );
+
+
+    notebook.appendChild(
+        sticker
+    );
+
+
+    stickers.push(
+        sticker
+    );
+
+
+    makeStickerDraggable(
+        sticker
+    );
+
+}
+
+
+/* =========================================================
+   DELETE SAVED NOTE
+========================================================= */
+
+async function deleteSavedNote(noteId) {
+
+    const confirmed =
+        confirm(
+            "Delete this saved notebook?"
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/notepad/delete/${noteId}`,
+                {
+
+                    method: "POST"
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !data.success
+        ) {
+
+            throw new Error(
+                data.error ||
+                "Delete failed."
+            );
+
+        }
+
+
+        /*
+           If current note was deleted,
+           return to notepad.
+        */
+
+        if (
+            currentNoteId &&
+            Number(currentNoteId) ===
+            Number(noteId)
+        ) {
+
+            window.location.href =
+                "{{ url_for('notepad') }}";
+
+            return;
+
+        }
+
+
+        window.location.reload();
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "DELETE ERROR:",
+            error
+        );
+
+
+        alert(
+            "Could not delete the notebook."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+
+function setupKeyboardShortcuts() {
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+
+            /* =================================================
+               CTRL + S
+            ================================================= */
+
+            if (
+                event.ctrlKey &&
+                event.key.toLowerCase() === "s"
+            ) {
+
+                event.preventDefault();
+
+                saveNotebook();
+
+            }
+
+
+            /* =================================================
+               CTRL + Z
+            ================================================= */
+
+            if (
+                event.ctrlKey &&
+                !event.shiftKey &&
+                event.key.toLowerCase() === "z"
+            ) {
+
+                /*
+                   Don't undo drawing while typing
+                   inside a text box.
+                */
+
+                if (
+                    event.target.classList.contains(
+                        "text-item"
+                    )
+                ) {
+
+                    return;
+
+                }
+
+
+                event.preventDefault();
+
+                undo();
+
+            }
+
+
+            /* =================================================
+               CTRL + Y
+            ================================================= */
+
+            if (
+                event.ctrlKey &&
+                event.key.toLowerCase() === "y"
+            ) {
+
+                if (
+                    event.target.classList.contains(
+                        "text-item"
+                    )
+                ) {
+
+                    return;
+
+                }
+
+
+                event.preventDefault();
+
+                redo();
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   TITLE UNSAVED STATUS
+========================================================= */
+
+if (titleInput) {
+
+    titleInput.addEventListener(
+        "input",
+        function () {
+
+            saveStatus.textContent =
+                "Unsaved changes";
+
+        }
+    );
+
+}
+
+</script>
+
+
+</body>
+
+</html>

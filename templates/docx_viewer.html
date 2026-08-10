@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>{{ filename }} - StudyDesk</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #eeeeee;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            height: 60px;
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        .filename {
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        .document {
+            width: 850px;
+            max-width: 90%;
+            margin: 30px auto;
+            background: white;
+            padding: 50px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            line-height: 1.7;
+        }
+
+        .document p {
+            margin-bottom: 15px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+
+    📚 StudyDesk
+
+    <span class="filename">
+        | {{ filename }}
+    </span>
+
+</div>
+
+<div class="document">
+
+    {% for paragraph in paragraphs %}
+
+        <p>{{ paragraph }}</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+
+</html>

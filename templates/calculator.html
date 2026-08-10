@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Calculator - StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        /* =========================================
+           CALCULATOR PAGE
+        ========================================= */
+
+        .calculator-page {
+            text-align: center;
+        }
+
+        .calculator {
+            width: 360px;
+            max-width: 100%;
+            margin: 35px auto;
+            padding: 25px;
+
+            background: rgba(255, 255, 255, 0.75);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255, 255, 255, 0.9);
+
+            border-radius: 28px;
+
+            box-shadow:
+                0 20px 50px
+                rgba(50, 40, 120, 0.15);
+
+            transition: 0.3s ease;
+        }
+
+        .calculator:hover {
+            transform: translateY(-5px);
+
+            box-shadow:
+                0 25px 60px
+                rgba(50, 40, 120, 0.22);
+        }
+
+
+        /* =========================================
+           DISPLAY
+        ========================================= */
+
+        #display {
+            width: 100%;
+            height: 75px;
+
+            box-sizing: border-box;
+
+            margin-bottom: 20px;
+
+            padding: 12px 16px;
+
+            font-size: 30px;
+            font-weight: 600;
+
+            text-align: right;
+
+            border: 1px solid var(--border);
+
+            border-radius: 16px;
+
+            background: rgba(255, 255, 255, 0.9);
+
+            color: var(--text);
+
+            box-shadow:
+                inset 0 2px 5px
+                rgba(0, 0, 0, 0.04);
+
+            outline: none;
+        }
+
+
+        /* =========================================
+           BUTTON GRID
+        ========================================= */
+
+        .buttons {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 12px;
+        }
+
+
+        /* =========================================
+           BUTTONS
+        ========================================= */
+
+        .buttons button {
+            height: 62px;
+
+            font-size: 20px;
+            font-weight: 700;
+
+            border: none;
+
+            border-radius: 15px;
+
+            cursor: pointer;
+
+            background: rgba(255, 255, 255, 0.9);
+
+            color: var(--text);
+
+            box-shadow:
+                0 6px 15px
+                rgba(50, 40, 120, 0.08);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+        .buttons button:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 10px 20px
+                rgba(50, 40, 120, 0.15);
+
+            background: #ffffff;
+        }
+
+        .buttons button:active {
+            transform:
+                translateY(1px)
+                scale(0.97);
+        }
+
+
+        /* =========================================
+           OPERATOR BUTTONS
+        ========================================= */
+
+        .operator {
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--blue)
+                ) !important;
+
+            color: white !important;
+        }
+
+        .operator:hover {
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary-dark),
+                    var(--primary)
+                ) !important;
+        }
+
+
+        /* =========================================
+           CLEAR
+        ========================================= */
+
+        .clear {
+            grid-column: span 2;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff6b81,
+                    #ff477e
+                ) !important;
+
+            color: white !important;
+        }
+
+
+        /* =========================================
+           EQUALS
+        ========================================= */
+
+        .equals {
+            grid-column: span 2;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--pink)
+                ) !important;
+
+            color: white !important;
+        }
+
+
+        /* =========================================
+           MOBILE
+        ========================================= */
+
+        @media (max-width: 500px) {
+
+            .calculator {
+                width: auto;
+                margin: 25px auto;
+                padding: 18px;
+            }
+
+            #display {
+                height: 65px;
+                font-size: 25px;
+            }
+
+            .buttons {
+                gap: 8px;
+            }
+
+            .buttons button {
+                height: 55px;
+                font-size: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================
+         NAVIGATION
+    ========================================= -->
+
+    <nav>
+
+
+        <!-- LOGO -->
+
+        <a
+            href="{{ url_for('home') }}"
+            class="brand"
+        >
+
+            <img
+                src="{{ url_for('static', filename='sd.jpeg') }}"
+                alt="StudyDesk Logo"
+            >
+
+            <span>
+                StudyDesk
+            </span>
+
+        </a>
+
+
+        <!-- NAV LINKS -->
+
+        <div class="nav-links">
+
+
+            <a href="{{ url_for('home') }}">
+                🏠 Home
+            </a>
+
+
+            <a href="{{ url_for('study') }}">
+                📖 Study
+            </a>
+
+
+            <a href="{{ url_for('tasks') }}">
+                ✅ Tasks
+            </a>
+
+
+            <a href="{{ url_for('timeline') }}">
+                📅 Timeline
+            </a>
+
+
+            <a href="{{ url_for('calculator') }}">
+                🧮 Calculator
+            </a>
+
+
+            <a href="{{ url_for('chat') }}">
+                🤖 AI Chat
+            </a>
+
+
+            <!--
+                IMPORTANT:
+                Do NOT use upload_study_file here.
+                That endpoint requires a folder argument.
+
+                Study is the safe page to navigate to.
+            -->
+
+            <a href="{{ url_for('study') }}">
+                📤 Upload
+            </a>
+
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="logout"
+            >
+                Logout
+            </a>
+
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- =========================================
+         MAIN
+    ========================================= -->
+
+    <main class="container calculator-page">
+
+
+        <section>
+
+            <h1>
+                🧮 Study Calculator
+            </h1>
+
+            <p>
+                Quickly solve calculations while studying.
+            </p>
+
+        </section>
+
+
+
+        <!-- =====================================
+             CALCULATOR
+        ====================================== -->
+
+        <div class="calculator">
+
+
+            <input
+                type="text"
+                id="display"
+                readonly
+                aria-label="Calculator display"
+            >
+
+
+            <div class="buttons">
+
+
+                <!-- CLEAR -->
+
+                <button
+                    type="button"
+                    class="clear"
+                    onclick="clearDisplay()"
+                >
+                    C
+                </button>
+
+
+                <!-- DELETE -->
+
+                <button
+                    type="button"
+                    onclick="deleteLast()"
+                >
+                    ⌫
+                </button>
+
+
+                <!-- DIVIDE -->
+
+                <button
+                    type="button"
+                    class="operator"
+                    onclick="appendValue('/')"
+                >
+                    ÷
+                </button>
+
+
+                <!-- 7 8 9 -->
+
+                <button
+                    type="button"
+                    onclick="appendValue('7')"
+                >
+                    7
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('8')"
+                >
+                    8
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('9')"
+                >
+                    9
+                </button>
+
+                <button
+                    type="button"
+                    class="operator"
+                    onclick="appendValue('*')"
+                >
+                    ×
+                </button>
+
+
+                <!-- 4 5 6 -->
+
+                <button
+                    type="button"
+                    onclick="appendValue('4')"
+                >
+                    4
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('5')"
+                >
+                    5
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('6')"
+                >
+                    6
+                </button>
+
+                <button
+                    type="button"
+                    class="operator"
+                    onclick="appendValue('-')"
+                >
+                    −
+                </button>
+
+
+                <!-- 1 2 3 -->
+
+                <button
+                    type="button"
+                    onclick="appendValue('1')"
+                >
+                    1
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('2')"
+                >
+                    2
+                </button>
+
+                <button
+                    type="button"
+                    onclick="appendValue('3')"
+                >
+                    3
+                </button>
+
+                <button
+                    type="button"
+                    class="operator"
+                    onclick="appendValue('+')"
+                >
+                    +
+                </button>
+
+
+                <!-- ZERO -->
+
+                <button
+                    type="button"
+                    onclick="appendValue('0')"
+                >
+                    0
+                </button>
+
+
+                <!-- DECIMAL -->
+
+                <button
+                    type="button"
+                    onclick="appendValue('.')"
+                >
+                    .
+                </button>
+
+
+                <!-- EQUALS -->
+
+                <button
+                    type="button"
+                    class="equals"
+                    onclick="calculate()"
+                >
+                    =
+                </button>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- BACK HOME -->
+
+        <br>
+
+        <a href="{{ url_for('home') }}">
+            ← Back to StudyDesk
+        </a>
+
+
+    </main>
+
+
+
+    <!-- =========================================
+         CALCULATOR JAVASCRIPT
+    ========================================= -->
+
+    <script>
+
+        const display =
+            document.getElementById("display");
+
+
+        function appendValue(value) {
+
+            display.value += value;
+
+        }
+
+
+        function clearDisplay() {
+
+            display.value = "";
+
+        }
+
+
+        function deleteLast() {
+
+            display.value =
+                display.value.slice(0, -1);
+
+        }
+
+
+        function calculate() {
+
+            if (!display.value) {
+                return;
+            }
+
+            try {
+
+                /*
+                 * Only allow calculator characters.
+                 * This prevents arbitrary JavaScript
+                 * from being entered into eval().
+                 */
+
+                const expression =
+                    display.value;
+
+                if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
+
+                    display.value = "Error";
+
+                    return;
+                }
+
+
+                const result =
+                    Function(
+                        '"use strict"; return (' +
+                        expression +
+                        ')'
+                    )();
+
+
+                if (
+                    result === Infinity ||
+                    result === -Infinity ||
+                    Number.isNaN(result)
+                ) {
+
+                    display.value = "Error";
+
+                    return;
+                }
+
+
+                display.value = result;
+
+            }
+
+            catch (error) {
+
+                display.value = "Error";
+
+            }
+
+        }
+
+
+        /* =========================================
+           KEYBOARD SUPPORT
+        ========================================= */
+
+        document.addEventListener(
+            "keydown",
+            function(event) {
+
+                const key = event.key;
+
+
+                if (
+                    /[0-9+\-*/().]/.test(key)
+                ) {
+
+                    appendValue(key);
+
+                }
+
+
+                else if (key === "Enter") {
+
+                    calculate();
+
+                }
+
+
+                else if (key === "Backspace") {
+
+                    deleteLast();
+
+                }
+
+
+                else if (key === "Escape") {
+
+                    clearDisplay();
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>

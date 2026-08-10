@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Study - StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<nav>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="brand"
+    >
+
+        <img
+            src="{{ url_for('static', filename='sd.jpeg') }}"
+            alt="StudyDesk Logo"
+        >
+
+        <span>StudyDesk</span>
+
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            🏠 Home
+        </a>
+
+        <a href="{{ url_for('study') }}">
+            📖 Study
+        </a>
+
+        <a href="{{ url_for('tasks') }}">
+            ✅ Tasks
+        </a>
+
+        <a href="{{ url_for('timeline') }}">
+            📅 Timeline
+        </a>
+
+        <a href="{{ url_for('calculator') }}">
+            🧮 Calculator
+        </a>
+
+        <a href="{{ url_for('notepad') }}">
+            📝 Notepad
+        </a>
+
+        <a href="{{ url_for('chat') }}">
+            🤖 AI Chat
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main>
+
+
+    <!-- HEADER -->
+
+    <section>
+
+        <h1>
+            📖 My Study
+        </h1>
+
+        <p>
+            Create folders and organize all your
+            study materials by subject.
+        </p>
+
+    </section>
+
+
+    <!-- CREATE FOLDER -->
+
+    <div class="card">
+
+        <h2>
+            📁 Create a Study Folder
+        </h2>
+
+        <p>
+            Create one folder for each subject.
+        </p>
+
+
+        <form
+            action="{{ url_for('create_study_folder') }}"
+            method="POST"
+        >
+
+            <input
+                type="text"
+                name="folder_name"
+                placeholder="Enter folder name e.g. Python"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit">
+                ➕ Create Folder
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- FOLDERS -->
+
+    <div class="card">
+
+        <h2>
+            📚 My Study Folders
+        </h2>
+
+
+        {% if folders %}
+
+            <div class="cards">
+
+
+                {% for folder in folders %}
+
+                    <div class="folder">
+
+                        <h2>
+                            📁 {{ folder }}
+                        </h2>
+
+                        <p>
+                            Store PDFs, documents and
+                            other study materials here.
+                        </p>
+
+
+                        <br>
+
+
+                        <a
+                            href="{{ url_for('open_study_folder', folder=folder) }}"
+                        >
+                            📂 Open Folder →
+                        </a>
+
+
+                        <br><br>
+
+
+                        <form
+                            action="{{ url_for('delete_study_folder', folder=folder) }}"
+                            method="POST"
+                            onsubmit="return confirm('Are you sure you want to delete this folder and all files inside it?');"
+                        >
+
+                            <button
+                                type="submit"
+                                class="logout"
+                            >
+                                🗑️ Delete Folder
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+            <div class="card">
+
+                <h2>
+                    📭 No Study Folders Yet
+                </h2>
+
+                <p>
+                    Create your first subject folder above.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- STUDY TIP -->
+
+    <div class="card">
+
+        <h2>
+            💡 Study Tip
+        </h2>
+
+        <p>
+            Create one folder for each subject.
+        </p>
+
+        <br>
+
+
+        <div class="cards">
+
+            <div class="folder">
+                📘 Python
+            </div>
+
+            <div class="folder">
+                📊 Data Science
+            </div>
+
+            <div class="folder">
+                🗄️ SQL
+            </div>
+
+            <div class="folder">
+                🤖 Machine Learning
+            </div>
+
+        </div>
+
+    </div>
+
+
+</main>
+
+
+</body>
+
+</html>

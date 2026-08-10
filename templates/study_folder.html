@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ folder }} - StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        .folder-page {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .upload-box {
+            margin-top: 25px;
+            padding: 30px;
+
+            border: 2px dashed #6c5ce7;
+
+            border-radius: 18px;
+
+            background:
+                rgba(108, 92, 231, 0.06);
+
+            text-align: center;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 15px;
+
+            background: white;
+
+            border: 2px solid #6c5ce7;
+
+            border-radius: 12px;
+
+            font-size: 15px;
+
+            margin-bottom: 15px;
+        }
+
+        .upload-button {
+            width: 100%;
+
+            padding: 15px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6c5ce7,
+                    #4f8cff
+                );
+
+            color: white;
+
+            border: none;
+
+            border-radius: 13px;
+
+            font-size: 16px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .file-item {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 18px;
+
+            margin-top: 12px;
+
+            background: #f7f7ff;
+
+            border-radius: 14px;
+
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .open-file {
+            font-weight: 700;
+        }
+
+        .delete-button {
+
+            border: none;
+
+            padding: 9px 14px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+
+            background: #ffe5e5;
+
+            color: #c0392b;
+
+        }
+
+        @media (max-width: 700px) {
+
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .file-actions {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<nav>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="brand"
+    >
+
+        <img
+            src="{{ url_for('static', filename='sd.jpeg') }}"
+            alt="StudyDesk Logo"
+        >
+
+        <span>StudyDesk</span>
+
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            🏠 Home
+        </a>
+
+        <a href="{{ url_for('study') }}">
+            📖 Study
+        </a>
+
+        <a href="{{ url_for('tasks') }}">
+            ✅ Tasks
+        </a>
+
+        <a href="{{ url_for('timeline') }}">
+            📅 Timeline
+        </a>
+
+        <a href="{{ url_for('calculator') }}">
+            🧮 Calculator
+        </a>
+
+        <a href="{{ url_for('notepad') }}">
+            📝 Notepad
+        </a>
+
+        <a href="{{ url_for('chat') }}">
+            🤖 AI Chat
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="folder-page">
+
+
+    <!-- HEADER -->
+
+    <section>
+
+        <h1>
+            📚 {{ folder }}
+        </h1>
+
+        <p>
+            Add and manage your study materials
+            inside this subject folder.
+        </p>
+
+    </section>
+
+
+    <!-- UPLOAD -->
+
+    <div class="card">
+
+        <h2>
+            📤 Add Study Material
+        </h2>
+
+        <p>
+            Upload a PDF, Word document,
+            PowerPoint or text file.
+        </p>
+
+
+        <form
+            action="{{ url_for('upload_study_file', folder=folder) }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <div class="upload-box">
+
+
+                <input
+                    type="file"
+                    name="file"
+                    class="file-input"
+                    accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="upload-button"
+                >
+                    📤 Upload File
+                </button>
+
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- FILES -->
+
+    <div class="card">
+
+        <h2>
+            📚 Files in {{ folder }}
+        </h2>
+
+
+        {% if files %}
+
+
+            {% for file in files %}
+
+                <div class="file-item">
+
+
+                    <div class="file-info">
+
+
+                        {% if file.lower().endswith('.pdf') %}
+
+                            📕 <strong>PDF</strong>
+
+                        {% elif file.lower().endswith('.docx') %}
+
+                            📝 <strong>DOCX</strong>
+
+                        {% elif file.lower().endswith('.doc') %}
+
+                            📝 <strong>DOC</strong>
+
+                        {% elif file.lower().endswith('.pptx') %}
+
+                            📊 <strong>PPTX</strong>
+
+                        {% elif file.lower().endswith('.ppt') %}
+
+                            📊 <strong>PPT</strong>
+
+                        {% elif file.lower().endswith('.txt') %}
+
+                            📄 <strong>TXT</strong>
+
+                        {% else %}
+
+                            📄 <strong>FILE</strong>
+
+                        {% endif %}
+
+
+                        <br><br>
+
+
+                        <span>
+                            {{ file }}
+                        </span>
+
+
+                    </div>
+
+
+                    <div class="file-actions">
+
+
+                        <a
+                            class="open-file"
+                            href="{{ url_for('open_study_file', folder=folder, filename=file) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            👁️ Open
+                        </a>
+
+
+                        <form
+                            action="{{ url_for('delete_study_file', folder=folder, filename=file) }}"
+                            method="POST"
+                            onsubmit="return confirm('Delete this file?');"
+                        >
+
+                            <button
+                                type="submit"
+                                class="delete-button"
+                            >
+                                🗑️ Delete
+                            </button>
+
+                        </form>
+
+
+                    </div>
+
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                📭 This folder is empty.
+            </p>
+
+            <p>
+                Upload your first study material above.
+            </p>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <br>
+
+
+    <a href="{{ url_for('study') }}">
+        ← Back to My Study
+    </a>
+
+
+</main>
+
+
+</body>
+
+</html>

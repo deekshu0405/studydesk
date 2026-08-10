@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - StudyDesk</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-brand">
+
+    <img
+        src="{{ url_for('static', filename='sd.jpeg') }}"
+        alt="StudyDesk Logo"
+    >
+
+    <h2>Start Your Journey</h2>
+
+    <p>
+        Organize your studies.<br>
+        Build better habits.<br>
+        Reach your goals.
+    </p>
+
+</div>
+
+
+        <!-- RIGHT SIDE - LOGIN -->
+        <div class="auth-form">
+
+            <h1>Welcome Back</h1>
+
+            <p>
+                Login to continue to StudyDesk.
+            </p>
+
+            <form method="POST">
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+
+                <button type="submit">
+                    🔐 Login
+                </button>
+
+            </form>
+
+
+            <p class="auth-bottom">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">
+                    Create one
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+Flask
+requests
+pypdf
+python-docx
+gunicorn
+Werkzeug

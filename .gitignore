@@ -1,0 +1,12 @@
+﻿.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+database.db
+uploads/
+study_files/
+.env
+.env.*
+.vscode/
+.idea/

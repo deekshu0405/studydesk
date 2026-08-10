@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Upload - StudyDesk</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        .upload-page {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .upload-card {
+            margin-top: 30px;
+            padding: 40px;
+        }
+
+        .file-picker {
+            margin-top: 25px;
+            padding: 35px;
+            border: 2px dashed #6c5ce7;
+            border-radius: 18px;
+            background: rgba(108, 92, 231, 0.06);
+            text-align: center;
+        }
+
+        .choose-file-button {
+            display: inline-block;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6c5ce7,
+                    #4f8cff
+                );
+
+            color: white;
+
+            padding: 15px 25px;
+
+            border-radius: 13px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            margin-bottom: 20px;
+
+            box-shadow:
+                0 8px 20px
+                rgba(108, 92, 231, 0.25);
+        }
+
+        .choose-file-button:hover {
+            transform: translateY(-2px);
+        }
+
+        #file {
+            display: none;
+        }
+
+        .file-name {
+            margin: 10px 0 20px;
+
+            font-weight: 600;
+
+            color: #6c5ce7;
+        }
+
+        .upload-button {
+            display: block;
+
+            width: 100%;
+
+            padding: 16px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6c5ce7,
+                    #4f8cff
+                );
+
+            color: white;
+
+            border: none;
+
+            border-radius: 14px;
+
+            font-size: 17px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .uploaded-file {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 16px;
+
+            margin-top: 12px;
+
+            background: #f7f7ff;
+
+            border-radius: 14px;
+        }
+
+        .uploaded-file a {
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+
+            .upload-card {
+                padding: 25px 18px;
+            }
+
+            .uploaded-file {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<nav>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="brand"
+    >
+
+        <img
+            src="{{ url_for('static', filename='sd.jpeg') }}"
+            alt="StudyDesk Logo"
+        >
+
+        <span>StudyDesk</span>
+
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            🏠 Home
+        </a>
+
+        <a href="{{ url_for('study') }}">
+            📖 Study
+        </a>
+
+        <a href="{{ url_for('tasks') }}">
+            📝 Tasks
+        </a>
+
+        <a href="{{ url_for('timeline') }}">
+            📅 Timeline
+        </a>
+
+        <a href="{{ url_for('calculator') }}">
+            🧮 Calculator
+        </a>
+
+        <a href="{{ url_for('notepad') }}">
+            📝 Notepad
+        </a>
+
+        <a href="{{ url_for('chat') }}">
+            🤖 AI Chat
+        </a>
+
+        <a href="{{ url_for('upload') }}">
+            📤 Upload
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="upload-page">
+
+
+    <section>
+
+        <h1>
+            📤 Upload Study Materials
+        </h1>
+
+        <p>
+            Upload your PDF or other study materials
+            to StudyDesk.
+        </p>
+
+    </section>
+
+
+    <div class="card upload-card">
+
+        <h2>
+            📁 Choose a File
+        </h2>
+
+        <p>
+            Select a PDF, Word document,
+            PowerPoint, or text file.
+        </p>
+
+
+        <form
+            action="{{ url_for('upload') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <div class="file-picker">
+
+
+                <label
+                    for="file"
+                    class="choose-file-button"
+                >
+                    📂 Choose File
+                </label>
+
+
+                <input
+                    type="file"
+                    name="file"
+                    id="file"
+                    accept=".pdf,.doc,.docx,.txt,.ppt,.pptx"
+                    required
+                >
+
+
+                <div
+                    id="file-name"
+                    class="file-name"
+                >
+                    No file selected
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="upload-button"
+                >
+                    📤 Upload File
+                </button>
+
+
+            </div>
+
+        </form>
+
+
+        <hr
+            style="
+                margin: 40px 0;
+                border: none;
+                border-top: 1px solid #ddd;
+            "
+        >
+
+
+        <h2>
+            📂 Your Uploaded Files
+        </h2>
+
+
+        {% if files %}
+
+            {% for file in files %}
+
+                <div class="uploaded-file">
+
+                    <span>
+                        📄 {{ file }}
+                    </span>
+
+
+                    <a
+                        href="{{ url_for('uploaded_file', filename=file) }}"
+                        target="_blank"
+                    >
+                        Open →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p style="margin-top: 15px;">
+                No files uploaded yet.
+            </p>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <div
+        style="
+            text-align: center;
+            margin-top: 30px;
+        "
+    >
+
+        <a href="{{ url_for('home') }}">
+            ← Back to StudyDesk
+        </a>
+
+    </div>
+
+
+</main>
+
+
+<script>
+
+    const fileInput =
+        document.getElementById("file");
+
+    const fileName =
+        document.getElementById("file-name");
+
+
+    fileInput.addEventListener(
+        "change",
+        function () {
+
+            if (this.files.length > 0) {
+
+                fileName.textContent =
+                    "Selected: " +
+                    this.files[0].name;
+
+            } else {
+
+                fileName.textContent =
+                    "No file selected";
+
+            }
+
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>
